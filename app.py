@@ -1,36 +1,35 @@
-#! /usr/bin/env python3
-# vim:fenc=utf-8
-#
-# Copyleft © 2026 Anung <anung@trisakti.ac.id>
-# 2026-11-19 13:29
-# Distributed under terms of the MIT license.
-
-"""
-Template source code tugas kelompok ELA6105
-"""
-
 import streamlit as st
+from pathlib import Path
 
-st.set_page_config (
-    page_title="Kelompok 007",
-    page_icon="X",
-    layout="wide"
+st.set_page_config(
+    page_title="POPULASIKU | Indonesia Population Analytics",
+    page_icon="📊",
+    layout="wide",
+    initial_sidebar_state="expanded"
 )
 
-st.title("Proyek Kelompok 007")
-st.caption("Aplikasi streamlit kelompok 007")
-
-pages = [
-    st.Page("page1.py", title="Home", icon="📋"),
-    st.Page("page2.py", title="Data", icon='🛢️'),
-    st.Page("page3.py", title="Visualisasi", icon='📊'),
-    st.Page("page4.py", title="Profil", icon="👤")
+page_config = [
+    ("Overview", "page1.py", "🏠"),
+    ("Population Growth", "page2.py", "📈"),
+    ("Regional Distribution", "page3.py", "🗺️"),
+    ("Data Comparison", "page4.py", "📊"),
 ]
 
-pg = st.navigation (
-    pages,
-    position = 'sidebar',
-    expanded = True
-)
+pages = []
 
-pg.run()
+for title, filename, icon in page_config:
+    if Path(filename).exists():
+        pages.append(
+            st.Page(
+                filename,
+                title=title,
+                icon=icon,
+                default=(filename == "page2.py")
+            )
+        )
+
+if not pages:
+    st.error("Tidak ada file halaman yang ditemukan.")
+else:
+    navigation = st.navigation(pages, position="hidden")
+    navigation.run()
