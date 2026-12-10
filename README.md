@@ -1,1 +1,2 @@
-# KELOMPOK_A
+# simulasi-kelas-ALR
+Simulasi pekerjaan tugas kelompok
