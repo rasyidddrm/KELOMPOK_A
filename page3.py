@@ -1,298 +1,164 @@
+from __future__ import annotations
 
-import streamlit as st
 import pandas as pd
 import plotly.express as px
+import streamlit as st
 
-# ==========================================
-# POPULASIKU - PAGE 3
-# REGIONAL DISTRIBUTION
-# ==========================================
+BURGUNDY = "#70283F"
+GREEN = "#245B4A"
+INK = "#24191D"
+MUTED = "#45363B"
+CARD = "#FFFCF8"
+PALETTE = [BURGUNDY, GREEN, "#82480B", "#713B5B", "#385E48", "#8D3E4D"]
 
-DARK_GREEN = "#153F34"
-BURGUNDY = "#783044"
-SAGE = "#D9DED5"
-CREAM = "#F2EFE6"
-MUTED = "#71877C"
 
-st.set_page_config(
-    page_title="Regional Distribution",
-    layout="wide"
-)
-
-# ==========================================
-# CUSTOM DESIGN
-# ==========================================
-
-st.markdown("""
-<style>
-    .stApp {
-        background-color: #F2EFE6;
-        color: #153F34;
-    }
-
-    h1, h2, h3 {
-        color: #153F34 !important;
-        font-family: Georgia, serif;
-    }
-
-    [data-testid="stMetric"] {
-        background-color: #FFFFFF;
-        border: 1px solid #E8E1D5;
-        padding: 22px;
-        border-radius: 20px;
-    }
-
-    [data-testid="stMetricLabel"] {
-        color: #71877C;
-    }
-
-    [data-testid="stMetricValue"] {
-        color: #153F34;
-    }
-
-    div[data-baseweb="select"] > div {
-        background-color: #FFFFFF;
-        border-radius: 10px;
-    }
-
-    .section-label {
-        color: #71877C;
-        font-size: 12px;
-        font-weight: bold;
-        letter-spacing: 3px;
-        margin-top: 25px;
-        margin-bottom: 15px;
-    }
-
-    .info-card {
-        background-color: #FFFFFF;
-        border: 1px solid #E8E1D5;
-        border-radius: 18px;
-        padding: 22px;
-        margin-bottom: 12px;
-    }
-
-    .info-card h4 {
-        color: #153F34;
-        margin-top: 0;
-    }
-
-    .info-card p {
-        color: #71877C;
-        line-height: 1.7;
-    }
-
-    .notice {
-        background-color: #E8E4D9;
-        border-left: 5px solid #783044;
-        padding: 15px 18px;
-        border-radius: 10px;
-        color: #153F34;
-        margin-bottom: 25px;
-    }
-</style>
-""", unsafe_allow_html=True)
-
-# ==========================================
-# HEADER
-# ==========================================
-
-st.title("Regional Distribution")
-
-st.caption(
-    "Analisis persebaran jumlah penduduk Indonesia "
-    "berdasarkan provinsi dan wilayah."
-)
-
-st.markdown("""
-<div class="notice">
-<b>DATA SIMULASI SEMENTARA</b><br>
-Angka berikut hanya untuk demonstrasi tampilan,
-bukan data resmi BPS.
-</div>
-""", unsafe_allow_html=True)
-
-# ==========================================
-# DATA SIMULASI
-# ==========================================
-
-data = {
-    "Provinsi": [
-        "Jawa Barat",
-        "Jawa Timur",
-        "Jawa Tengah",
-        "Sumatera Utara",
-        "Banten",
-        "DKI Jakarta",
-        "Sulawesi Selatan",
-        "Lampung",
-        "Sumatera Selatan",
-        "Kalimantan Barat"
-    ],
-    "Wilayah": [
-        "Jawa", "Jawa", "Jawa",
-        "Sumatera", "Jawa", "Jawa",
-        "Sulawesi", "Sumatera",
-        "Sumatera", "Kalimantan"
-    ],
-    "Penduduk": [
-        50.0, 41.8, 37.5, 15.4, 12.5,
-        10.7, 9.5, 9.0, 8.8, 4.1
-    ]
-}
-
-df = pd.DataFrame(data)
-
-# ==========================================
-# FILTER
-# ==========================================
-
-st.markdown(
-    '<div class="section-label">POPULATION FILTER</div>',
-    unsafe_allow_html=True
-)
-
-col1, col2 = st.columns(2)
-
-with col1:
-    wilayah = st.selectbox(
-        "Pilih Wilayah",
-        ["Semua Wilayah"] + sorted(df["Wilayah"].unique())
-    )
-
-with col2:
-    urutan = st.selectbox(
-        "Urutan Penduduk",
-        ["Terbesar ke Terkecil", "Terkecil ke Terbesar"]
-    )
-
-filtered_df = df.copy()
-
-if wilayah != "Semua Wilayah":
-    filtered_df = filtered_df[
-        filtered_df["Wilayah"] == wilayah
-    ]
-
-ascending = urutan == "Terkecil ke Terbesar"
-
-filtered_df = filtered_df.sort_values(
-    "Penduduk",
-    ascending=ascending
-)
-
-# ==========================================
-# OVERVIEW
-# ==========================================
-
-st.markdown(
-    '<div class="section-label">REGIONAL OVERVIEW</div>',
-    unsafe_allow_html=True
-)
-
-total = filtered_df["Penduduk"].sum()
-jumlah = len(filtered_df)
-
-tertinggi = (
-    filtered_df.loc[
-        filtered_df["Penduduk"].idxmax(), "Provinsi"
-    ]
-    if jumlah > 0 else "-"
-)
-
-m1, m2, m3 = st.columns(3)
-
-m1.metric("Total Population", f"{total:.1f} Juta")
-m2.metric("Total Provinces", jumlah)
-m3.metric("Highest Population", tertinggi)
-
-# ==========================================
-# POPULATION CHART
-# ==========================================
-
-st.markdown(
-    '<div class="section-label">POPULATION ANALYSIS</div>',
-    unsafe_allow_html=True
-)
-
-left, right = st.columns([2, 1])
-
-with left:
-    st.markdown(
-        '<div class="info-card"><h4>Population by Province</h4>'
-        '<p>Perbandingan jumlah penduduk berdasarkan provinsi.</p></div>',
-        unsafe_allow_html=True
-    )
-
-    fig = px.bar(
-        filtered_df,
-        x="Penduduk",
-        y="Provinsi",
-        orientation="h",
-        text="Penduduk"
-    )
-
-    fig.update_traces(
-        marker_color=DARK_GREEN,
-        texttemplate="%{text:.1f} Juta",
-        textposition="outside",
-        cliponaxis=False
-    )
-
+def _style(fig, height: int = 440):
+    """Apply explicit high-contrast typography/background to every Plotly chart."""
     fig.update_layout(
-        height=480,
-        plot_bgcolor="white",
-        paper_bgcolor="white",
-        font_color=DARK_GREEN,
-        margin=dict(l=20, r=75, t=20, b=30),
-        xaxis_title="Jumlah Penduduk (Juta Jiwa)",
-        yaxis_title="",
-        showlegend=False
+        template="plotly_white",
+        paper_bgcolor=CARD,
+        plot_bgcolor="#FFFFFF",
+        font=dict(family="Arial, sans-serif", size=14, color=INK),
+        margin=dict(l=18, r=28, t=18, b=44),
+        height=height,
+        hoverlabel=dict(bgcolor=INK, bordercolor=INK, font=dict(color="#FFFFFF", size=13)),
+        legend=dict(font=dict(color=INK, size=12), bgcolor=CARD, bordercolor="#E4D6CD", borderwidth=0),
     )
-
     fig.update_xaxes(
-        showgrid=True,
-        gridcolor=CREAM
+        title_font=dict(family="Arial, sans-serif", size=14, color=INK),
+        tickfont=dict(family="Arial, sans-serif", size=12, color=INK),
+        color=INK,
+        gridcolor="#E7DDD5",
+        linecolor="#95827B",
+        zerolinecolor="#CBB9AF",
     )
-
     fig.update_yaxes(
-        categoryorder="total ascending"
+        title_font=dict(family="Arial, sans-serif", size=14, color=INK),
+        tickfont=dict(family="Arial, sans-serif", size=12, color=INK),
+        color=INK,
+        gridcolor="#E7DDD5",
+        linecolor="#95827B",
+        zerolinecolor="#CBB9AF",
+        automargin=True,
     )
+    return fig
 
-    st.plotly_chart(fig, use_container_width=True)
 
-with right:
-    st.markdown(
-        '<div class="info-card"><h4>Regional Insights</h4>'
-        '<p><b>Population Distribution</b><br>'
-        'Grafik menunjukkan persebaran penduduk pada wilayah '
-        'yang dipilih.</p><hr>'
-        '<p><b>Highest Population</b><br>'
-        f'{tertinggi} memiliki jumlah penduduk tertinggi '
-        'dalam data simulasi.</p><hr>'
-        '<p><b>Regional Coverage</b><br>'
-        f'Terdapat {jumlah} provinsi dalam filter saat ini.</p>'
-        '</div>',
-        unsafe_allow_html=True
-    )
+def render(df: pd.DataFrame, selected_year: int):
+    st.title("Visualisasi")
+    years = sorted(df["Tahun"].dropna().unique().tolist())
+    if not years:
+        st.caption("Belum ada tahun yang dapat divisualisasikan dari workbook.")
+        return
 
-# ==========================================
-# DATA TABLE
-# ==========================================
+    ymin, ymax = min(years), max(years)
+    year_df = df[df["Tahun"] == int(selected_year)].copy()
+    has_population = bool(df.attrs.get("source_info", {}).get("has_population", False))
+    left, right = st.columns([1.15, 1], gap="large")
 
-st.markdown(
-    '<div class="section-label">REGIONAL DATA DETAILS</div>',
-    unsafe_allow_html=True
-)
+    with left:
+        if has_population:
+            metric = "Jumlah Penduduk (jiwa)"
+            st.subheader(f"Penduduk terbanyak · {selected_year}")
+            axis_title = "Jumlah penduduk (jiwa)"
+        else:
+            metric = "Laju Pertumbuhan (%)"
+            st.subheader(f"LPP tertinggi · {selected_year}")
+            axis_title = "Laju pertumbuhan (%/tahun)"
 
-st.markdown("### Population Data by Province")
+        ranking = year_df.dropna(subset=[metric]).nlargest(10, metric).sort_values(metric)
+        if ranking.empty:
+            st.caption("Tidak ada nilai untuk tahun yang dipilih.")
+        else:
+            fig = px.bar(
+                ranking,
+                x=metric,
+                y="Provinsi",
+                orientation="h",
+                color_discrete_sequence=[BURGUNDY],
+            )
+            if has_population:
+                fig.update_traces(
+                    texttemplate="%{x:,.0f}", textposition="outside",
+                    textfont=dict(family="Arial, sans-serif", size=12, color=INK), cliponaxis=False,
+                )
+            else:
+                fig.update_traces(
+                    texttemplate="%{x:.2f}%", textposition="outside",
+                    textfont=dict(family="Arial, sans-serif", size=12, color=INK), cliponaxis=False,
+                )
+            fig.update_layout(showlegend=False, bargap=0.28)
+            fig.update_xaxes(title=axis_title, rangemode="tozero")
+            fig.update_yaxes(title=None, categoryorder="array", categoryarray=ranking["Provinsi"].tolist())
+            st.plotly_chart(_style(fig, height=max(430, 34 * len(ranking) + 110)), use_container_width=True)
 
-st.dataframe(
-    filtered_df,
-    use_container_width=True,
-    hide_index=True
-)
+    with right:
+        regional = year_df.dropna(subset=["Wilayah"]).copy()
+        regional = regional[regional["Wilayah"].astype(str).str.strip().ne("")]
+        if regional.empty:
+            st.subheader("Menurut wilayah")
+            st.caption("Kolom wilayah belum tersedia pada baris data ini.")
+        elif has_population:
+            st.subheader(f"Distribusi penduduk · {selected_year}")
+            grouped = regional.groupby("Wilayah", as_index=False)["Jumlah Penduduk (jiwa)"].sum()
+            fig = px.pie(
+                grouped,
+                names="Wilayah",
+                values="Jumlah Penduduk (jiwa)",
+                hole=0.58,
+                color_discrete_sequence=PALETTE,
+            )
+            fig.update_traces(
+                textposition="inside",
+                textinfo="percent",
+                textfont=dict(family="Arial, sans-serif", size=13, color="#FFFFFF"),
+                hovertemplate="<b>%{label}</b><br>%{value:,.0f} jiwa<br>%{percent}<extra></extra>",
+                sort=False,
+            )
+            fig.update_layout(
+                legend=dict(orientation="h", yanchor="top", y=-0.08, xanchor="center", x=0.5,
+                            font=dict(family="Arial, sans-serif", size=12, color=INK)),
+                margin=dict(l=12, r=12, t=18, b=65),
+            )
+            st.plotly_chart(_style(fig, height=480), use_container_width=True)
+        else:
+            st.subheader(f"Rata-rata LPP menurut wilayah · {selected_year}")
+            grouped = (
+                regional.groupby("Wilayah", as_index=False)["Laju Pertumbuhan (%)"]
+                .mean()
+                .sort_values("Laju Pertumbuhan (%)")
+            )
+            fig = px.bar(
+                grouped,
+                x="Laju Pertumbuhan (%)",
+                y="Wilayah",
+                orientation="h",
+                color_discrete_sequence=[GREEN],
+            )
+            fig.update_traces(
+                texttemplate="%{x:.2f}%", textposition="outside",
+                textfont=dict(family="Arial, sans-serif", size=12, color=INK), cliponaxis=False,
+            )
+            fig.update_layout(showlegend=False, bargap=0.35)
+            fig.update_xaxes(title="Rata-rata laju pertumbuhan (%/tahun)", rangemode="tozero")
+            fig.update_yaxes(title=None)
+            st.plotly_chart(_style(fig, height=480), use_container_width=True)
 
-st.caption(
-    "Sumber: Data simulasi untuk keperluan demonstrasi "
-    "dashboard POPULASIKU."
-)
+    if has_population:
+        trend = df.groupby("Tahun", as_index=False)["Jumlah Penduduk (jiwa)"].sum()
+        metric = "Jumlah Penduduk (jiwa)"
+        st.subheader(f"Tren total penduduk · {ymin}–{ymax}")
+        axis_title = "Jumlah penduduk (jiwa)"
+    else:
+        trend = df.groupby("Tahun", as_index=False)["Laju Pertumbuhan (%)"].mean()
+        metric = "Laju Pertumbuhan (%)"
+        st.subheader(f"Tren rata-rata LPP · {ymin}–{ymax}")
+        axis_title = "Rata-rata laju pertumbuhan (%/tahun)"
+
+    fig = px.line(trend, x="Tahun", y=metric, markers=True)
+    fig.update_traces(line_color=GREEN, line_width=3.5, marker_color=BURGUNDY, marker_size=9)
+    fig.update_xaxes(title="Tahun", dtick=1, tickmode="linear")
+    fig.update_yaxes(title=axis_title, ticksuffix="%" if not has_population else "", tickformat="," if has_population else ".2f")
+    st.plotly_chart(_style(fig, height=400), use_container_width=True)
+    if not has_population:
+        st.caption("Satuan grafik: persen per tahun. Nilai tren adalah rata-rata provinsi yang memiliki data pada tiap tahun.")
